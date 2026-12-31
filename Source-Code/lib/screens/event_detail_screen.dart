@@ -23,6 +23,7 @@ class EventDetailScreen extends StatefulWidget {
 class _EventDetailScreenState extends State<EventDetailScreen> {
   late Event _event = widget.event;
   late Future<List<Participant>> _participantsFuture = _loadParticipants();
+  String? _updatingParticipantId;
 
   Future<List<Participant>> _loadParticipants() =>
       widget.repository.getParticipants(_event.id);
@@ -34,6 +35,10 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
   }
 
   Future<void> _addParticipant() async {
+    if (_updatingParticipantId != null) {
+      return;
+    }
+
     final participant = await Navigator.of(context).push<Participant>(
       MaterialPageRoute(
         builder: (_) => ParticipantFormScreen(
@@ -46,6 +51,43 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     if (mounted && participant != null) {
       _reloadParticipants();
     }
+  }
+
+  Future<void> _toggleParticipantCheckIn(Participant participant) async {
+    if (_updatingParticipantId != null) {
+      return;
+    }
+
+    setState(() => _updatingParticipantId = participant.id);
+    try {
+      await widget.repository.saveParticipant(
+        _event.id,
+        Participant(
+          id: participant.id,
+          name: participant.name,
+          isCheckedIn: !participant.isCheckedIn,
+        ),
+      );
+      if (mounted) {
+        _reloadParticipants();
+      }
+    } on StateError catch (error) {
+      _showCheckInError(error.message.toString());
+    } on Exception catch (error) {
+      _showCheckInError(error.toString());
+    } finally {
+      if (mounted) {
+        setState(() => _updatingParticipantId = null);
+      }
+    }
+  }
+
+  void _showCheckInError(String details) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Could not update attendance. $details Please retry.'),
+      ),
+    );
   }
 
   Future<void> _editEvent() async {
@@ -178,7 +220,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
         SizedBox(
           width: double.infinity,
           child: FilledButton.icon(
-            onPressed: _addParticipant,
+            onPressed: _updatingParticipantId == null ? _addParticipant : null,
             icon: const Icon(Icons.person_add_alt_1),
             label: const Text('Add participant'),
           ),
@@ -221,6 +263,9 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
             final count = participants.length;
             final countLabel =
                 '$count ${count == 1 ? 'participant' : 'participants'} registered';
+            final checkedInCount = participants
+                .where((participant) => participant.isCheckedIn)
+                .length;
 
             if (participants.isEmpty) {
               return Card(
@@ -265,7 +310,20 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(countLabel, style: Theme.of(context).textTheme.titleSmall),
+                Wrap(
+                  spacing: 24,
+                  runSpacing: 8,
+                  children: [
+                    Text(
+                      countLabel,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    Text(
+                      '$checkedInCount checked in',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 8),
                 for (final participant in participants)
                   Card(
@@ -276,7 +334,30 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                         child: const Icon(Icons.person_outline),
                       ),
                       title: Text(participant.name),
-                      subtitle: const Text('Registered'),
+                      subtitle: Text(
+                        participant.isCheckedIn ? 'Checked in' : 'Not arrived',
+                      ),
+                      trailing: IconButton(
+                        tooltip: participant.isCheckedIn
+                            ? 'Undo check-in for ${participant.name}'
+                            : 'Check in ${participant.name}',
+                        onPressed: _updatingParticipantId == null
+                            ? () => _toggleParticipantCheckIn(participant)
+                            : null,
+                        icon: _updatingParticipantId == participant.id
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : Icon(
+                                participant.isCheckedIn
+                                    ? Icons.how_to_reg
+                                    : Icons.how_to_reg_outlined,
+                              ),
+                      ),
                     ),
                   ),
               ],
