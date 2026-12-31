@@ -117,10 +117,38 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Event details'), findsOneWidget);
-    expect(
-      find.text('Registered participants for this event will appear here.'),
-      findsOneWidget,
+    expect(find.text('No participants yet'), findsOneWidget);
+  });
+
+  testWidgets('registers and displays a participant for an event', (
+    tester,
+  ) async {
+    final repository = await _createRepository();
+    await repository.saveEvent(Event(id: 'event-1', name: 'Saturday match'));
+
+    await tester.pumpWidget(ClubPassApp(repository: repository));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(EventCard));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add participant'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('participant-name')),
+      'Alex Morgan',
     );
+    await tester.tap(find.byKey(const ValueKey('participant-submit')));
+    await tester.pumpAndSettle();
+
+    expect(await repository.getParticipants('event-1'), hasLength(1));
+    expect(find.text('1 participant registered'), findsOneWidget);
+    expect(find.text('Alex Morgan'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(EventCard));
+    await tester.pumpAndSettle();
+    expect(find.text('Alex Morgan'), findsOneWidget);
   });
 
   testWidgets('edits an event and refreshes its dashboard card', (

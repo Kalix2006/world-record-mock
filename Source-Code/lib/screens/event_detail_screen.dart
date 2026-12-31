@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/event.dart';
+import '../models/participant.dart';
 import '../services/event_repository.dart';
 import 'event_form_screen.dart';
+import 'participant_form_screen.dart';
 
 class EventDetailScreen extends StatefulWidget {
   const EventDetailScreen({
@@ -20,6 +22,31 @@ class EventDetailScreen extends StatefulWidget {
 
 class _EventDetailScreenState extends State<EventDetailScreen> {
   late Event _event = widget.event;
+  late Future<List<Participant>> _participantsFuture = _loadParticipants();
+
+  Future<List<Participant>> _loadParticipants() =>
+      widget.repository.getParticipants(_event.id);
+
+  void _reloadParticipants() {
+    setState(() {
+      _participantsFuture = _loadParticipants();
+    });
+  }
+
+  Future<void> _addParticipant() async {
+    final participant = await Navigator.of(context).push<Participant>(
+      MaterialPageRoute(
+        builder: (_) => ParticipantFormScreen(
+          onSave: (participant) =>
+              widget.repository.saveParticipant(_event.id, participant),
+        ),
+      ),
+    );
+
+    if (mounted && participant != null) {
+      _reloadParticipants();
+    }
+  }
 
   Future<void> _editEvent() async {
     final updatedEvent = await Navigator.of(context).push<Event>(
@@ -128,7 +155,75 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                     ?.copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 24),
-              Card(
+              _buildParticipantsSection(context),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildParticipantsSection(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Participants',
+          style: Theme.of(context).textTheme.titleLarge
+              ?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            onPressed: _addParticipant,
+            icon: const Icon(Icons.person_add_alt_1),
+            label: const Text('Add participant'),
+          ),
+        ),
+        const SizedBox(height: 16),
+        FutureBuilder<List<Participant>>(
+          future: _participantsFuture,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Could not load participants.',
+                        style: TextStyle(color: colors.error),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: _reloadParticipants,
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Try again'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+            if (!snapshot.hasData) {
+              return const Center(
+                child: CircularProgressIndicator(
+                  semanticsLabel: 'Loading participants',
+                ),
+              );
+            }
+
+            final participants = snapshot.data!;
+            final count = participants.length;
+            final countLabel =
+                '$count ${count == 1 ? 'participant' : 'participants'} registered';
+
+            if (participants.isEmpty) {
+              return Card(
                 child: Padding(
                   padding: const EdgeInsets.all(20),
                   child: Row(
@@ -145,13 +240,13 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Participants',
+                              'No participants yet',
                               style: Theme.of(context).textTheme.titleMedium
                                   ?.copyWith(fontWeight: FontWeight.w700),
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              'Registered participants for this event will appear here.',
+                              'Add registered participants to build this event’s check-in list.',
                               style: Theme.of(context).textTheme.bodyMedium
                                   ?.copyWith(
                                     color: colors.onSurfaceVariant,
@@ -164,11 +259,31 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                     ],
                   ),
                 ),
-              ),
-            ],
-          ),
+              );
+            }
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(countLabel, style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: 8),
+                for (final participant in participants)
+                  Card(
+                    child: ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: colors.primaryContainer,
+                        foregroundColor: colors.onPrimaryContainer,
+                        child: const Icon(Icons.person_outline),
+                      ),
+                      title: Text(participant.name),
+                      subtitle: const Text('Registered'),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
-      ),
+      ],
     );
   }
 }
