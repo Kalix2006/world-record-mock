@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d1b4f3e] - 2026-12-31 15:01:39 IST
+
+- **Progression**: `11dfc85` --> `c9639d1` --> `d1b4f3e`
+- **Old Commit Hash**: `11dfc85` (changelog commit: `c9639d1`)
+- **New Commit Hash**: `d1b4f3e`
+- **Timestamp (IST)**: `2026-12-31 15:01:39 IST`
+- **Commit Message**: `feat(attendance): check in event participants`
+
+### Progression Summary
+Adds accessible check-in and undo controls for each registered participant.
+Persists arrival changes and shows checked-in totals and participant status in event details.
+Tests check-in persistence and the updated count after reopening the event.
+
+### Keylogger Report
+A keylogger log file was present in the configured logs folder.
+Its contents were not read.
+No comparison with its contents was made.
+
+---
+
 ## [11dfc85] - 2026-12-31 14:57:37 IST
 
 - **Progression**: `e87c1b8` --> `88fe30f` --> `11dfc85`
