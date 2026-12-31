@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4ebb455] - 2026-12-31 13:15:10 IST
+
+- **Progression**: `59b5dfc` --> `83f7436` --> `4ebb455`
+- **Old Commit Hash**: `59b5dfc` (changelog commit: `83f7436`)
+- **New Commit Hash**: `4ebb455`
+- **Timestamp (IST)**: `2026-12-31 13:15:10 IST`
+- **Commit Message**: `feat(storage): add event upsert and deletion`
+
+### Progression Summary
+Added event upsert keyed by event ID to prevent duplicate records.
+Added event removal with blank-ID validation.
+Tested updates, deletion, and preservation of other events.
+
+### Keylogger Report
+A keylogger log file was present in the configured logs folder.
+Its contents were not read.
+No comparison with its contents was made.
+
+---
+
 ## [59b5dfc] - 2026-12-31 13:10:28 IST
 
 - **Progression**: `e0a36b6` --> `52f0992` --> `59b5dfc`
