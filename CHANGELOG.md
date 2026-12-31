@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0c0ffe0] - 2026-12-31 14:38:44 IST
+
+- **Progression**: `5961650` --> `7956ed2` --> `0c0ffe0`
+- **Old Commit Hash**: `5961650` (changelog commit: `7956ed2`)
+- **New Commit Hash**: `0c0ffe0`
+- **Timestamp (IST)**: `2026-12-31 14:38:44 IST`
+- **Commit Message**: `feat(events): search and sort event list`
+
+### Progression Summary
+Sorts the event list by name in a stable, case-insensitive order.
+Adds case-insensitive event-name filtering and a clear-search action.
+Shows a dedicated no-match state and verifies filtering behavior.
+
+### Keylogger Report
+A keylogger log file was present in the configured logs folder.
+Its contents were not read.
+No comparison with its contents was made.
+
+---
+
 ## [5961650] - 2026-12-31 14:35:10 IST
 
 - **Progression**: `8d54290` --> `cbf0d61` --> `5961650`
