@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [71a0118] - 2026-12-31 14:25:30 IST
+
+- **Progression**: `ec65286` --> `dc5eed4` --> `71a0118`
+- **Old Commit Hash**: `ec65286` (changelog commit: `dc5eed4`)
+- **New Commit Hash**: `71a0118`
+- **Timestamp (IST)**: `2026-12-31 14:25:30 IST`
+- **Commit Message**: `feat(events): add validated event form`
+
+### Progression Summary
+Added an event form with a visible label and required-name validation.
+Trims submitted names and preserves IDs when editing.
+Save errors retain entered text and present a retry path.
+
+### Keylogger Report
+A keylogger log file was present in the configured logs folder.
+Its contents were not read.
+No comparison with its contents was made.
+
+---
+
 ## [ec65286] - 2026-12-31 13:25:56 IST
 
 - **Progression**: `4ebb455` --> `04fa0c4` --> `ec65286`
