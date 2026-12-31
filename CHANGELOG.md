@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9c8ec08] - 2026-12-31 14:29:43 IST
+
+- **Progression**: `71a0118` --> `82eaa80` --> `9c8ec08`
+- **Old Commit Hash**: `71a0118` (changelog commit: `82eaa80`)
+- **New Commit Hash**: `9c8ec08`
+- **Timestamp (IST)**: `2026-12-31 14:29:43 IST`
+- **Commit Message**: `feat(events): create and list persisted events`
+
+### Progression Summary
+Loads persisted events with explicit loading, error, and retry states.
+Adds event creation, local persistence, dashboard refresh, and detail navigation.
+Covers event creation and detail opening with widget tests.
+
+### Keylogger Report
+A keylogger log file was present in the configured logs folder.
+Its contents were not read.
+No comparison with its contents was made.
+
+---
+
 ## [71a0118] - 2026-12-31 14:25:30 IST
 
 - **Progression**: `ec65286` --> `dc5eed4` --> `71a0118`
