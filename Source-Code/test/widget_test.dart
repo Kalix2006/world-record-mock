@@ -1,11 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rainwater_calculator/app.dart';
+import 'package:rainwater_calculator/services/event_repository.dart';
 import 'package:rainwater_calculator/widgets/event_card.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('app shell shows events and history navigation', (tester) async {
-    await tester.pumpWidget(const ClubPassApp());
+    await tester.pumpWidget(ClubPassApp(repository: await _createRepository()));
+    await tester.pumpAndSettle();
 
     expect(find.text('ClubPass'), findsOneWidget);
     expect(find.text('Your events'), findsOneWidget);
@@ -13,12 +16,14 @@ void main() {
     expect(find.text('Events'), findsOneWidget);
     expect(find.text('History'), findsOneWidget);
     expect(find.text('Calculate'), findsNothing);
+    expect(find.text('Create event'), findsOneWidget);
   });
 
   testWidgets('history navigation opens the attendance history empty state', (
     tester,
   ) async {
-    await tester.pumpWidget(const ClubPassApp());
+    await tester.pumpWidget(ClubPassApp(repository: await _createRepository()));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('History'));
     await tester.pumpAndSettle();
@@ -66,7 +71,8 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const ClubPassApp());
+    await tester.pumpWidget(ClubPassApp(repository: await _createRepository()));
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(
@@ -85,4 +91,33 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('creates an event and opens its details', (tester) async {
+    await tester.pumpWidget(ClubPassApp(repository: await _createRepository()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Create event'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('event-name')),
+      'Saturday match',
+    );
+    await tester.tap(find.text('Save event'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Saturday match'), findsOneWidget);
+    await tester.tap(find.byType(EventCard));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Event details'), findsOneWidget);
+    expect(
+      find.text('Registered participants for this event will appear here.'),
+      findsOneWidget,
+    );
+  });
+}
+
+Future<EventRepository> _createRepository() async {
+  SharedPreferences.setMockInitialValues({});
+  return EventRepository(await SharedPreferences.getInstance());
 }
