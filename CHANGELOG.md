@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5961650] - 2026-12-31 14:35:10 IST
+
+- **Progression**: `8d54290` --> `cbf0d61` --> `5961650`
+- **Old Commit Hash**: `8d54290` (changelog commit: `cbf0d61`)
+- **New Commit Hash**: `5961650`
+- **Timestamp (IST)**: `2026-12-31 14:35:10 IST`
+- **Commit Message**: `feat(events): confirm deletion and remove events`
+
+### Progression Summary
+Added confirmation before permanently deleting an event.
+Event deletion clears the associated participant roster through the repository.
+Widget tests verify both cancellation and confirmed removal.
+
+### Keylogger Report
+A keylogger log file was present in the configured logs folder.
+Its contents were not read.
+No comparison with its contents was made.
+
+---
+
 ## [8d54290] - 2026-12-31 14:33:07 IST
 
 - **Progression**: `9c8ec08` --> `05b6653` --> `8d54290`
