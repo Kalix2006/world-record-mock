@@ -1,11 +1,11 @@
 {
-    "name": "rainwater_calculator",
-    "short_name": "rainwater_calculator",
+    "name": "ClubPass",
+    "short_name": "ClubPass",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FEF7F6",
+    "theme_color": "#DC2626",
+    "description": "Simple event check-in and attendance for sports clubs.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
