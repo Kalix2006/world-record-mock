@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e6d54cb] - 2026-12-31 13:05:01 IST
+
+- **Progression**: `ccf3ca8` --> `55dc55c` --> `e6d54cb`
+- **Old Commit Hash**: `ccf3ca8` (changelog commit: `55dc55c`)
+- **New Commit Hash**: `e6d54cb`
+- **Timestamp (IST)**: `2026-12-31 13:05:01 IST`
+- **Commit Message**: `feat(model): add event entity`
+
+### Progression Summary
+Added an immutable Event model with normalized identifiers and names.
+Rejects missing or blank identifiers and names.
+Adds JSON serialization for local persistence.
+
+### Keylogger Report
+A keylogger log file was present in the configured logs folder.
+Its contents were not read.
+No comparison with its contents was made.
+
+---
+
 ## [ccf3ca8] - 2026-12-31 12:59:02 IST
 
 - **Progression**: `10c5e3c` --> `ccf3ca8`
