@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/event.dart';
+import '../models/participant.dart';
 import '../services/event_repository.dart';
 import '../widgets/event_card.dart';
 import 'event_detail_screen.dart';
@@ -18,6 +19,7 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   late Future<List<Event>> _eventsFuture;
   final _searchController = TextEditingController();
+  final Map<String, Future<List<Participant>>> _participantFutures = {};
   String _searchQuery = '';
   _EventSortOrder _sortOrder = _EventSortOrder.nameAscending;
 
@@ -35,7 +37,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   void _reloadEvents() {
     setState(() {
+      _participantFutures.clear();
       _eventsFuture = widget.repository.getEvents();
+    });
+  }
+
+  Future<List<Participant>> _participantsFor(String eventId) {
+    return _participantFutures.putIfAbsent(
+      eventId,
+      () => widget.repository.getParticipants(eventId),
+    );
+  }
+
+  void _retryAttendanceCounts(String eventId) {
+    setState(() {
+      _participantFutures.remove(eventId);
     });
   }
 
@@ -180,19 +196,68 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     _buildNoSearchResults(context)
                   else
                     for (final event in visibleEvents) ...[
-                      EventCard(
-                        title: event.name,
-                        subtitle: 'Participant check-in list',
-                        registeredCount: 0,
-                        checkedInCount: 0,
-                        onTap: () => _openEvent(event),
-                      ),
+                      _buildEventCard(event),
                       const SizedBox(height: 12),
                     ],
                 ],
               ],
             ),
           ),
+        );
+      },
+    );
+  }
+
+  Widget _buildEventCard(Event event) {
+    return FutureBuilder<List<Participant>>(
+      future: _participantsFor(event.id),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Card(
+            child: ListTile(
+              isThreeLine: true,
+              onTap: () => _openEvent(event),
+              title: Text(event.name),
+              subtitle: Text(
+                'Could not load attendance counts.\n${snapshot.error}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: IconButton(
+                tooltip: 'Retry attendance counts for ${event.name}',
+                onPressed: () => _retryAttendanceCounts(event.id),
+                icon: const Icon(Icons.refresh),
+              ),
+            ),
+          );
+        }
+        if (!snapshot.hasData) {
+          return Card(
+            child: ListTile(
+              onTap: () => _openEvent(event),
+              title: Text(event.name),
+              subtitle: const Text('Loading attendance counts...'),
+              trailing: const SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  semanticsLabel: 'Loading attendance counts',
+                ),
+              ),
+            ),
+          );
+        }
+
+        final participants = snapshot.data!;
+        return EventCard(
+          title: event.name,
+          subtitle: 'Participant check-in list',
+          registeredCount: participants.length,
+          checkedInCount: participants
+              .where((participant) => participant.isCheckedIn)
+              .length,
+          onTap: () => _openEvent(event),
         );
       },
     );

@@ -193,6 +193,37 @@ void main() {
     expect(find.text('2 checked in'), findsOneWidget);
   });
 
+  testWidgets('dashboard reflects registration and check-in totals', (
+    tester,
+  ) async {
+    final repository = await _createRepository();
+    await repository.saveEvent(Event(id: 'event-1', name: 'Saturday match'));
+    await repository.saveParticipant(
+      'event-1',
+      Participant(id: 'participant-1', name: 'Alex Morgan'),
+    );
+    await repository.saveParticipant(
+      'event-1',
+      Participant(id: 'participant-2', name: 'Jamie Lee', isCheckedIn: true),
+    );
+
+    await tester.pumpWidget(ClubPassApp(repository: repository));
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 registered'), findsOneWidget);
+    expect(find.text('1 checked in'), findsOneWidget);
+
+    await tester.tap(find.byType(EventCard));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Check in Alex Morgan'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 registered'), findsOneWidget);
+    expect(find.text('2 checked in'), findsOneWidget);
+  });
+
   testWidgets('edits an event and refreshes its dashboard card', (
     tester,
   ) async {
