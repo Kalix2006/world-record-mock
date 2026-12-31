@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8d54290] - 2026-12-31 14:33:07 IST
+
+- **Progression**: `9c8ec08` --> `05b6653` --> `8d54290`
+- **Old Commit Hash**: `9c8ec08` (changelog commit: `05b6653`)
+- **New Commit Hash**: `8d54290`
+- **Timestamp (IST)**: `2026-12-31 14:33:07 IST`
+- **Commit Message**: `feat(events): support editing event details`
+
+### Progression Summary
+Added event editing from the event details screen.
+Reuses the validated form and preserves the existing event ID.
+Refreshes event details and the dashboard after a successful save.
+
+### Keylogger Report
+A keylogger log file was present in the configured logs folder.
+Its contents were not read.
+No comparison with its contents was made.
+
+---
+
 ## [9c8ec08] - 2026-12-31 14:29:43 IST
 
 - **Progression**: `71a0118` --> `82eaa80` --> `9c8ec08`
