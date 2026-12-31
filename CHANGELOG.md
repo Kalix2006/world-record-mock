@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b779c40] - 2026-12-31 15:06:11 IST
+
+- **Progression**: `d1b4f3e` --> `6e01c5b` --> `b779c40`
+- **Old Commit Hash**: `d1b4f3e` (changelog commit: `6e01c5b`)
+- **New Commit Hash**: `b779c40`
+- **Timestamp (IST)**: `2026-12-31 15:06:11 IST`
+- **Commit Message**: `feat(attendance): show live event totals`
+
+### Progression Summary
+Displays each event's persisted registered and checked-in participant totals on the dashboard.
+Adds loading and retryable error states for attendance data.
+Refreshes dashboard counts after returning from an event check-in list.
+
+### Keylogger Report
+A keylogger log file was present in the configured logs folder.
+Its contents were not read.
+No comparison with its contents was made.
+
+---
+
 ## [d1b4f3e] - 2026-12-31 15:01:39 IST
 
 - **Progression**: `11dfc85` --> `c9639d1` --> `d1b4f3e`
