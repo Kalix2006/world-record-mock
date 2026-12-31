@@ -19,6 +19,29 @@ class EventRepository {
     await _writeObjects(_eventsKey, events.map((event) => event.toJson()));
   }
 
+  Future<void> saveEvent(Event event) async {
+    final events = (await getEvents()).toList();
+    final index = events.indexWhere((savedEvent) => savedEvent.id == event.id);
+
+    if (index == -1) {
+      events.add(event);
+    } else {
+      events[index] = event;
+    }
+
+    await saveEvents(events);
+  }
+
+  Future<void> deleteEvent(String eventId) async {
+    if (eventId.trim().isEmpty) {
+      throw ArgumentError.value(eventId, 'eventId', 'must not be empty');
+    }
+
+    final events = (await getEvents()).toList()
+      ..removeWhere((event) => event.id == eventId);
+    await saveEvents(events);
+  }
+
   List<Map<String, Object?>> _readObjects(String key) {
     final storedValue = _preferences.getString(key);
     if (storedValue == null) {

@@ -30,4 +30,25 @@ void main() {
       'Club finals',
     ]);
   });
+
+  test('upserts events by identifier without creating duplicates', () async {
+    await repository.saveEvent(Event(id: 'event-1', name: 'First name'));
+    await repository.saveEvent(Event(id: 'event-1', name: 'Updated name'));
+
+    final events = await repository.getEvents();
+    expect(events, hasLength(1));
+    expect(events.single.name, 'Updated name');
+  });
+
+  test('deletes only the selected event', () async {
+    await repository.saveEvents([
+      Event(id: 'event-1', name: 'Saturday match'),
+      Event(id: 'event-2', name: 'Club finals'),
+    ]);
+
+    await repository.deleteEvent('event-1');
+
+    final events = await repository.getEvents();
+    expect(events.map((event) => event.id), ['event-2']);
+  });
 }
