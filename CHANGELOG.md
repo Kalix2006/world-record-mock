@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [59b5dfc] - 2026-12-31 13:10:28 IST
+
+- **Progression**: `e0a36b6` --> `52f0992` --> `59b5dfc`
+- **Old Commit Hash**: `e0a36b6` (changelog commit: `52f0992`)
+- **New Commit Hash**: `59b5dfc`
+- **Timestamp (IST)**: `2026-12-31 13:10:28 IST`
+- **Commit Message**: `feat(storage): persist event records locally`
+
+### Progression Summary
+Added SharedPreferences-backed event storage with a versioned local key.
+Loads empty storage and round-trips event records as JSON.
+Surfaces malformed data and failed writes instead of hiding errors.
+
+### Keylogger Report
+A keylogger log file was present in the configured logs folder.
+Its contents were not read.
+No comparison with its contents was made.
+
+---
+
 ## [e0a36b6] - 2026-12-31 13:08:11 IST
 
 - **Progression**: `06816ba` --> `ca05c37` --> `e0a36b6`
