@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [06816ba] - 2026-12-31 13:07:06 IST
+
+- **Progression**: `e6d54cb` --> `e29f66b` --> `06816ba`
+- **Old Commit Hash**: `e6d54cb` (changelog commit: `e29f66b`)
+- **New Commit Hash**: `06816ba`
+- **Timestamp (IST)**: `2026-12-31 13:07:06 IST`
+- **Commit Message**: `feat(model): add participant entity`
+
+### Progression Summary
+Added a Participant model with an immutable identifier and normalized name.
+Tracks whether the participant has checked in.
+Provides JSON serialization for event roster persistence.
+
+### Keylogger Report
+A keylogger log file was present in the configured logs folder.
+Its contents were not read.
+No comparison with its contents was made.
+
+---
+
 ## [e6d54cb] - 2026-12-31 13:05:01 IST
 
 - **Progression**: `ccf3ca8` --> `55dc55c` --> `e6d54cb`
