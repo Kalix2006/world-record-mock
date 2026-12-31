@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [11dfc85] - 2026-12-31 14:57:37 IST
+
+- **Progression**: `e87c1b8` --> `88fe30f` --> `11dfc85`
+- **Old Commit Hash**: `e87c1b8` (changelog commit: `88fe30f`)
+- **New Commit Hash**: `11dfc85`
+- **Timestamp (IST)**: `2026-12-31 14:57:37 IST`
+- **Commit Message**: `feat(participants): register event participants`
+
+### Progression Summary
+Adds a validated participant registration form to each event.
+Loads and displays the event-specific roster with a registered-participant count.
+Covers registration persistence and roster visibility after reopening the event.
+
+### Keylogger Report
+A keylogger log file was present in the configured logs folder.
+Its contents were not read.
+No comparison with its contents was made.
+
+---
+
 ## [e87c1b8] - 2026-12-31 14:41:38 IST
 
 - **Progression**: `0c0ffe0` --> `738f183` --> `e87c1b8`
