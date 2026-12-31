@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e87c1b8] - 2026-12-31 14:41:38 IST
+
+- **Progression**: `0c0ffe0` --> `738f183` --> `e87c1b8`
+- **Old Commit Hash**: `0c0ffe0` (changelog commit: `738f183`)
+- **New Commit Hash**: `e87c1b8`
+- **Timestamp (IST)**: `2026-12-31 14:41:38 IST`
+- **Commit Message**: `feat(events): choose sort direction`
+
+### Progression Summary
+Adds a menu to sort event names from A to Z or Z to A.
+Keeps case-insensitive ordering with stable ID tie-breaking for equal names.
+Covers reverse sorting and a populated dashboard at narrow phone width.
+
+### Keylogger Report
+A keylogger log file was present in the configured logs folder.
+Its contents were not read.
+No comparison with its contents was made.
+
+---
+
 ## [0c0ffe0] - 2026-12-31 14:38:44 IST
 
 - **Progression**: `5961650` --> `7956ed2` --> `0c0ffe0`
