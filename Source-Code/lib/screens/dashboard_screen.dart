@@ -19,6 +19,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   late Future<List<Event>> _eventsFuture;
   final _searchController = TextEditingController();
   String _searchQuery = '';
+  _EventSortOrder _sortOrder = _EventSortOrder.nameAscending;
 
   @override
   void initState() {
@@ -129,26 +130,50 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 12),
-                  TextField(
-                    key: const ValueKey('event-search'),
-                    controller: _searchController,
-                    textInputAction: TextInputAction.search,
-                    decoration: InputDecoration(
-                      labelText: 'Search events',
-                      hintText: 'Search by event name',
-                      prefixIcon: const Icon(Icons.search),
-                      suffixIcon: _searchQuery.isEmpty
-                          ? null
-                          : IconButton(
-                              tooltip: 'Clear search',
-                              onPressed: _clearSearch,
-                              icon: const Icon(Icons.clear),
-                            ),
-                      border: const OutlineInputBorder(),
-                    ),
-                    onChanged: (value) {
-                      setState(() => _searchQuery = value);
-                    },
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          key: const ValueKey('event-search'),
+                          controller: _searchController,
+                          textInputAction: TextInputAction.search,
+                          decoration: InputDecoration(
+                            labelText: 'Search events',
+                            hintText: 'Search by event name',
+                            prefixIcon: const Icon(Icons.search),
+                            suffixIcon: _searchQuery.isEmpty
+                                ? null
+                                : IconButton(
+                                    tooltip: 'Clear search',
+                                    onPressed: _clearSearch,
+                                    icon: const Icon(Icons.clear),
+                                  ),
+                            border: const OutlineInputBorder(),
+                          ),
+                          onChanged: (value) {
+                            setState(() => _searchQuery = value);
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      PopupMenuButton<_EventSortOrder>(
+                        tooltip: 'Sort events',
+                        initialValue: _sortOrder,
+                        onSelected: (sortOrder) {
+                          setState(() => _sortOrder = sortOrder);
+                        },
+                        itemBuilder: (context) => const [
+                          PopupMenuItem(
+                            value: _EventSortOrder.nameAscending,
+                            child: Text('Name: A to Z'),
+                          ),
+                          PopupMenuItem(
+                            value: _EventSortOrder.nameDescending,
+                            child: Text('Name: Z to A'),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 16),
                   if (visibleEvents.isEmpty)
@@ -182,7 +207,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
       final nameOrder = first.name.toLowerCase().compareTo(
         second.name.toLowerCase(),
       );
-      return nameOrder != 0 ? nameOrder : first.id.compareTo(second.id);
+      if (nameOrder != 0) {
+        return _sortOrder == _EventSortOrder.nameAscending
+            ? nameOrder
+            : -nameOrder;
+      }
+      return first.id.compareTo(second.id);
     });
     return visibleEvents;
   }
@@ -281,3 +311,5 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 }
+
+enum _EventSortOrder { nameAscending, nameDescending }

@@ -73,7 +73,12 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(ClubPassApp(repository: await _createRepository()));
+    final repository = await _createRepository();
+    await repository.saveEvent(
+      Event(id: 'narrow-event', name: 'Saturday training'),
+    );
+
+    await tester.pumpWidget(ClubPassApp(repository: repository));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
@@ -233,6 +238,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Alpha training'), findsOneWidget);
     expect(find.text('Zebra cup'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Sort events'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Name: Z to A'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getTopLeft(find.text('Zebra cup')).dy,
+      lessThan(tester.getTopLeft(find.text('Alpine match')).dy),
+    );
+    expect(
+      tester.getTopLeft(find.text('Alpine match')).dy,
+      lessThan(tester.getTopLeft(find.text('Alpha training')).dy),
+    );
   });
 }
 
