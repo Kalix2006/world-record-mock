@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rainwater_calculator/app.dart';
+import 'package:rainwater_calculator/models/event.dart';
+import 'package:rainwater_calculator/models/participant.dart';
 import 'package:rainwater_calculator/services/event_repository.dart';
 import 'package:rainwater_calculator/widgets/event_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -147,6 +149,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Club finals'), findsOneWidget);
     expect(find.text('Saturday match'), findsNothing);
+  });
+
+  testWidgets('confirms before deleting an event and its roster', (
+    tester,
+  ) async {
+    final repository = await _createRepository();
+    final event = Event(id: 'event-1', name: 'Club finals');
+    await repository.saveEvent(event);
+    await repository.saveParticipant(
+      event.id,
+      Participant(id: 'participant-1', name: 'Alex'),
+    );
+
+    await tester.pumpWidget(ClubPassApp(repository: repository));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(EventCard));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Delete event'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete event?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(await repository.getEvents(), hasLength(1));
+    expect(find.text('Event details'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Delete event'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    expect(await repository.getEvents(), isEmpty);
+    await repository.saveEvent(Event(id: event.id, name: 'Replacement event'));
+    expect(await repository.getParticipants(event.id), isEmpty);
+    expect(find.text('No events yet'), findsOneWidget);
   });
 }
 

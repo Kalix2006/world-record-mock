@@ -34,6 +34,59 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     }
   }
 
+  Future<void> _deleteEvent() async {
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        final colors = Theme.of(dialogContext).colorScheme;
+
+        return AlertDialog(
+          title: const Text('Delete event?'),
+          content: Text(
+            'Delete "${_event.name}" and its participant list? This cannot be undone.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: colors.error,
+                foregroundColor: colors.onError,
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (!mounted || shouldDelete != true) {
+      return;
+    }
+
+    try {
+      await widget.repository.deleteEvent(_event.id);
+      if (mounted) {
+        Navigator.of(context).pop(true);
+      }
+    } on StateError catch (error) {
+      _showDeleteError(error.message.toString());
+    } on Exception catch (error) {
+      _showDeleteError(error.toString());
+    }
+  }
+
+  void _showDeleteError(String details) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Could not delete the event. $details Please try again.'),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -46,6 +99,11 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
             onPressed: _editEvent,
             tooltip: 'Edit event',
             icon: const Icon(Icons.edit_outlined),
+          ),
+          IconButton(
+            onPressed: _deleteEvent,
+            tooltip: 'Delete event',
+            icon: const Icon(Icons.delete_outline),
           ),
         ],
       ),

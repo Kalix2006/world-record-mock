@@ -46,7 +46,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _openEvent(Event event) async {
-    await Navigator.of(context).push<void>(
+    await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) =>
             EventDetailScreen(event: event, repository: widget.repository),
