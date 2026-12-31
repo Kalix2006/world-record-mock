@@ -185,6 +185,55 @@ void main() {
     expect(await repository.getParticipants(event.id), isEmpty);
     expect(find.text('No events yet'), findsOneWidget);
   });
+
+  testWidgets('sorts events alphabetically and filters by name', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final repository = await _createRepository();
+    await repository.saveEvents([
+      Event(id: 'event-z', name: 'Zebra cup'),
+      Event(id: 'event-b', name: 'Alpine match'),
+      Event(id: 'event-a', name: 'Alpha training'),
+    ]);
+
+    await tester.pumpWidget(ClubPassApp(repository: repository));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getTopLeft(find.text('Alpha training')).dy,
+      lessThan(tester.getTopLeft(find.text('Alpine match')).dy),
+    );
+    expect(
+      tester.getTopLeft(find.text('Alpine match')).dy,
+      lessThan(tester.getTopLeft(find.text('Zebra cup')).dy),
+    );
+
+    await tester.enterText(
+      find.byKey(const ValueKey('event-search')),
+      'TRAINING',
+    );
+    await tester.pump();
+    expect(find.text('Alpha training'), findsOneWidget);
+    expect(find.text('Alpine match'), findsNothing);
+    expect(find.text('Zebra cup'), findsNothing);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('event-search')),
+      'does not exist',
+    );
+    await tester.pump();
+    expect(find.text('No events match "does not exist".'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.text('Alpha training'), findsOneWidget);
+    expect(find.text('Zebra cup'), findsOneWidget);
+  });
 }
 
 Future<EventRepository> _createRepository() async {

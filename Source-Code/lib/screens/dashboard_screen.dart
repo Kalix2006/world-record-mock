@@ -17,11 +17,19 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   late Future<List<Event>> _eventsFuture;
+  final _searchController = TextEditingController();
+  String _searchQuery = '';
 
   @override
   void initState() {
     super.initState();
     _eventsFuture = widget.repository.getEvents();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   void _reloadEvents() {
@@ -75,6 +83,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         }
 
         final events = snapshot.data!;
+        final visibleEvents = _filterAndSortEvents(events);
         return Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
@@ -115,27 +124,83 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   _buildEmptyState(context)
                 else ...[
                   Text(
-                    '${events.length} ${events.length == 1 ? 'event' : 'events'}',
+                    '${visibleEvents.length} of ${events.length} events',
                     style: Theme.of(context).textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 12),
-                  for (final event in events) ...[
-                    EventCard(
-                      title: event.name,
-                      subtitle: 'Participant check-in list',
-                      registeredCount: 0,
-                      checkedInCount: 0,
-                      onTap: () => _openEvent(event),
+                  TextField(
+                    key: const ValueKey('event-search'),
+                    controller: _searchController,
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                      labelText: 'Search events',
+                      hintText: 'Search by event name',
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: _searchQuery.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: 'Clear search',
+                              onPressed: _clearSearch,
+                              icon: const Icon(Icons.clear),
+                            ),
+                      border: const OutlineInputBorder(),
                     ),
-                    const SizedBox(height: 12),
-                  ],
+                    onChanged: (value) {
+                      setState(() => _searchQuery = value);
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  if (visibleEvents.isEmpty)
+                    _buildNoSearchResults(context)
+                  else
+                    for (final event in visibleEvents) ...[
+                      EventCard(
+                        title: event.name,
+                        subtitle: 'Participant check-in list',
+                        registeredCount: 0,
+                        checkedInCount: 0,
+                        onTap: () => _openEvent(event),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                 ],
               ],
             ),
           ),
         );
       },
+    );
+  }
+
+  List<Event> _filterAndSortEvents(List<Event> events) {
+    final query = _searchQuery.trim().toLowerCase();
+    final visibleEvents = events
+        .where((event) => event.name.toLowerCase().contains(query))
+        .toList();
+    visibleEvents.sort((first, second) {
+      final nameOrder = first.name.toLowerCase().compareTo(
+        second.name.toLowerCase(),
+      );
+      return nameOrder != 0 ? nameOrder : first.id.compareTo(second.id);
+    });
+    return visibleEvents;
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    setState(() => _searchQuery = '');
+  }
+
+  Widget _buildNoSearchResults(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Text(
+          'No events match "${_searchQuery.trim()}".',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+      ),
     );
   }
 
