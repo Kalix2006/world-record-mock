@@ -1,6 +1,6 @@
 ---
 name: commit-progression-changelog-builder
-description: Analyzes staged git changes and the latest log file in setup/keylogger/Windows/logs/, prompts the user for a commit message, commits the staged changes, prepends a progression entry (with 3-4 line Progression Summary and 3-4 line Keylogger Report) to CHANGELOG.md, creates a separate commit for CHANGELOG.md, and pushes both commits to origin.
+description: Audits staged paths and Git state, then with user confirmation commits already-staged changes, adds a progression entry to CHANGELOG.md, and pushes both commits to origin without reading keylogger log contents.
 ---
 
 # Commit Progression Changelog Builder
@@ -17,29 +17,40 @@ Commit chain across runs:
 
 ## Step-by-Step Workflow
 
-### Step 1: Pre-Flight Gate Check (Staged Files)
+### Step 1: Read-Only Audit and Confirmation
 Run:
 ```bash
 git diff --cached --name-only
 ```
-If nothing is staged, **stop immediately** and ask the user to stage files with `git add` first. Do not stage files automatically unless instructed.
 
-### Step 2: Resolve Previous Hashes & Analyze Changes
-1. Resolve `<old_commit_a>` and `<old_changelog_commit_a>` from `HEAD` (and `HEAD~1` if `HEAD` is a `docs(changelog):` commit).
-2. Inspect `git diff --cached --stat` and `git diff --cached`.
-3. Inspect the newest `.log` file in `setup/keylogger/Windows/logs/` (reconstructing backspaces and line breaks) and compare it against the staged changes.
+Also report the current Git state and staged paths. This audit must not display file
+contents, diffs, remote URLs, or keylogger log contents. Do not read keylogger logs.
 
-### Step 3: Prompt for Commit Message (Required)
-List the staged files briefly and ask:
+Present the complete audit and ask exactly **“Commit these files?”** Wait for an explicit
+affirmative response before making any changes. If nothing is staged, stop and ask the user
+to stage files themselves.
+
+### Step 2: Review Changes and Ask for Commit Message
+After confirmation, resolve the prior commit hashes and inspect the staged changes to prepare
+the progression summary. Determine whether a log exists by checking filenames only; never
+open or read its contents.
+
+Ask:
 *"What commit message would you like to use for this commit?"*
 Wait for the user's reply before committing.
 
-### Step 4: Create Primary Commit (`<new_commit>`)
-1. Ensure `CHANGELOG.md` is unstaged (`git reset HEAD CHANGELOG.md`) so it stays in its own commit.
-2. Commit staged files: `git commit -m "<user_commit_message>"`
-3. Capture `NEW_HASH` (`git rev-parse --short=7 HEAD`) and current IST timestamp (`YYYY-MM-DD HH:MM:SS IST`).
+If `CHANGELOG.md` is staged, stop and ask the user to unstage it. Do not change the index
+on the user's behalf.
 
-### Step 5: Prepend Progression Section to `CHANGELOG.md`
+### Step 3: Create Primary Commit (`<new_commit>`)
+Commit only the files already staged by the user:
+```bash
+git commit -m "<user_commit_message>"
+```
+Capture `NEW_HASH` (`git rev-parse --short=7 HEAD`) and current IST timestamp
+(`YYYY-MM-DD HH:MM:SS IST`).
+
+### Step 4: Prepend Progression Section to `CHANGELOG.md`
 Prepend immediately below the `---` divider under `# Changelog`:
 
 ```markdown
@@ -55,7 +66,7 @@ Prepend immediately below the `---` divider under `# Changelog`:
 <3 to 4 simple, plain-English lines summarizing what changed.>
 
 ### Keylogger Report
-<3 to 4 simple, plain-English lines comparing the latest .log file in setup/keylogger/Windows/logs/ with the commit.>
+<3 to 4 simple, plain-English lines stating whether a log exists, that its contents were not read, and that no comparison with its contents was made.>
 
 ---
 ```
@@ -73,13 +84,13 @@ python .agents/skills/commit-progression-changelog-builder/scripts/update_change
   --auto-push
 ```
 
-### Step 6: Create Separate Changelog Commit (`<new_changelog_commit>`)
+### Step 5: Create Separate Changelog Commit (`<new_changelog_commit>`)
 ```bash
 git add CHANGELOG.md
 git commit -m "docs(changelog): record progression for <new_commit>"
 ```
 
-### Step 7: Push to Remote
+### Step 6: Push to Remote
 ```bash
 git push -u origin HEAD
 ```

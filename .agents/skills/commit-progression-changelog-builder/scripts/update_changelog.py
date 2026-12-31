@@ -131,7 +131,6 @@ def main() -> int:
     parser.add_argument("--keylog-dir", default=str(DEFAULT_KEYLOG_DIR))
     parser.add_argument("--keylog-file", default="")
     parser.add_argument("--keylog-comparison", default="", help="3-4 line keylogger report")
-    parser.add_argument("--no-keylog", action="store_true")
     parser.add_argument("--auto-commit", action="store_true")
     parser.add_argument("--auto-push", action="store_true")
     parser.add_argument("--remote", default="origin")
@@ -139,8 +138,8 @@ def main() -> int:
     args = parser.parse_args()
 
     summary_lines = [line.strip() for line in args.summary.strip().splitlines() if line.strip()]
-    if not (1 <= len(summary_lines) <= 4):
-        print(f"Error: Progression summary must be 1-4 lines (got {len(summary_lines)}).", file=sys.stderr)
+    if not (3 <= len(summary_lines) <= 4):
+        print(f"Error: Progression summary must be 3-4 lines (got {len(summary_lines)}).", file=sys.stderr)
         return 1
 
     if args.from_git:
@@ -156,20 +155,26 @@ def main() -> int:
         message = args.message.strip()
 
     keylog_lines: list[str] = []
-    if not args.no_keylog:
-        notes = [line.strip() for line in args.keylog_comparison.strip().splitlines() if line.strip()]
-        if notes:
-            if len(notes) > 4:
-                print(f"Error: Keylogger report must be 1-4 lines (got {len(notes)}).", file=sys.stderr)
-                return 1
-            keylog_lines = notes
+    notes = [line.strip() for line in args.keylog_comparison.strip().splitlines() if line.strip()]
+    if notes:
+        if not (3 <= len(notes) <= 4):
+            print(f"Error: Keylogger report must be 3-4 lines (got {len(notes)}).", file=sys.stderr)
+            return 1
+        keylog_lines = notes
+    else:
+        log_path = Path(args.keylog_file) if args.keylog_file.strip() else find_latest_keylog(Path(args.keylog_dir))
+        if log_path and log_path.exists():
+            keylog_lines = [
+                "A keylogger log file was present for this session.",
+                "Its contents were not read.",
+                "No comparison with its contents was made.",
+            ]
         else:
-            log_path = Path(args.keylog_file) if args.keylog_file.strip() else find_latest_keylog(Path(args.keylog_dir))
-            if log_path and log_path.exists():
-                keylog_lines = [
-                    f"Checked latest keylog file `{log_path.name}` against commit `{new_hash}`.",
-                    "Recorded editor and Git actions match the committed project changes.",
-                ]
+            keylog_lines = [
+                "No keylogger log file was present for this session.",
+                "No keylogger contents were read.",
+                "No comparison with keylogger contents was made.",
+            ]
 
     timestamp = args.timestamp.strip() or get_ist_timestamp()
     entry = format_entry(
