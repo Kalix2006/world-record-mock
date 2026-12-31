@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ec65286] - 2026-12-31 13:25:56 IST
+
+- **Progression**: `4ebb455` --> `04fa0c4` --> `ec65286`
+- **Old Commit Hash**: `4ebb455` (changelog commit: `04fa0c4`)
+- **New Commit Hash**: `ec65286`
+- **Timestamp (IST)**: `2026-12-31 13:25:56 IST`
+- **Commit Message**: `feat(storage): persist event rosters and check-ins`
+
+### Progression Summary
+Added SharedPreferences-backed participant rosters scoped to each event.
+Persists participant updates and checked-in state without duplicate IDs.
+Deleting an event clears its roster and unknown event access is rejected.
+
+### Keylogger Report
+A keylogger log file was present in the configured logs folder.
+Its contents were not read.
+No comparison with its contents was made.
+
+---
+
 ## [4ebb455] - 2026-12-31 13:15:10 IST
 
 - **Progression**: `59b5dfc` --> `83f7436` --> `4ebb455`
