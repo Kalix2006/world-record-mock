@@ -115,6 +115,39 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('edits an event and refreshes its dashboard card', (
+    tester,
+  ) async {
+    await tester.pumpWidget(ClubPassApp(repository: await _createRepository()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Create event'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('event-name')),
+      'Saturday match',
+    );
+    await tester.tap(find.text('Save event'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(EventCard));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Edit event'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('event-name')),
+      'Club finals',
+    );
+    await tester.tap(find.text('Save event'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Club finals'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Club finals'), findsOneWidget);
+    expect(find.text('Saturday match'), findsNothing);
+  });
 }
 
 Future<EventRepository> _createRepository() async {

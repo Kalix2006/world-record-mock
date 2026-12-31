@@ -1,18 +1,54 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/event.dart';
+import '../services/event_repository.dart';
+import 'event_form_screen.dart';
 
-class EventDetailScreen extends StatelessWidget {
-  const EventDetailScreen({super.key, required this.event});
+class EventDetailScreen extends StatefulWidget {
+  const EventDetailScreen({
+    super.key,
+    required this.event,
+    required this.repository,
+  });
 
   final Event event;
+  final EventRepository repository;
+
+  @override
+  State<EventDetailScreen> createState() => _EventDetailScreenState();
+}
+
+class _EventDetailScreenState extends State<EventDetailScreen> {
+  late Event _event = widget.event;
+
+  Future<void> _editEvent() async {
+    final updatedEvent = await Navigator.of(context).push<Event>(
+      MaterialPageRoute(
+        builder: (_) =>
+            EventFormScreen(event: _event, onSave: widget.repository.saveEvent),
+      ),
+    );
+
+    if (mounted && updatedEvent != null) {
+      setState(() => _event = updatedEvent);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Event details')),
+      appBar: AppBar(
+        title: const Text('Event details'),
+        actions: [
+          IconButton(
+            onPressed: _editEvent,
+            tooltip: 'Edit event',
+            icon: const Icon(Icons.edit_outlined),
+          ),
+        ],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
@@ -29,7 +65,7 @@ class EventDetailScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                event.name,
+                _event.name,
                 style: Theme.of(context).textTheme.headlineMedium
                     ?.copyWith(fontWeight: FontWeight.w800),
               ),
